@@ -51,7 +51,6 @@ with app.app_context():
         logger.debug("Conexão com o banco de dados remoto bem-sucedida.")
     except Exception as e:
         logger.error(f"Erro ao conectar ao banco remoto: {str(e)}")
-        # Para testes locais, comente a linha abaixo e use SQLite temporariamente
         raise
 
 # Dados de exemplo para apresentação (comente ou remova se o banco remoto já contém dados)
