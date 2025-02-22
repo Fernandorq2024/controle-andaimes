@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mobile-content space-y-6">
+    <h1 class="text-2xl font-bold text-gray-900"><i class="fas fa-plus mr-2 text-blue-600"></i> Novo Andaime</h1>
+    <form method="POST" class="space-y-4">
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+            <label for="local" class="block text-lg font-medium text-gray-700">Local</label>
+            <input type="text" id="local" name="local" class="form-control w-full border-gray-300 rounded-md p-3 text-lg" value="{{ form.local.data if form.local.data else '' }}" placeholder="Ex.: Prédio A" required aria-label="Digite o local do andaime">
+        </div>
+        <div class="form-group">
+            <label for="status" class="block text-lg font-medium text-gray-700">Status</label>
+            <select id="status" name="status" class="form-select w-full border-gray-300 rounded-md p-3 text-lg" required aria-label="Selecione o status do andaime">
+                <option value="desmontado" {% if form.status.data == 'desmontado' %}selected{% endif %}>Desmontado</option>
+                <option value="montado" {% if form.status.data == 'montado' %}selected{% endif %}>Montado</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="metragem_linear_total" class="block text-lg font-medium text-gray-700">Metragem Linear (m)</label>
+            <input type="number" id="metragem_linear_total" name="metragem_linear_total" class="form-control w-full border-gray-300 rounded-md p-3 text-lg" value="{{ form.metragem_linear_total.data if form.metragem_linear_total.data else '' }}" placeholder="Ex.: 20.0" step="0.1" aria-label="Digite a metragem linear">
+        </div>
+        <div class="form-group">
+            <label for="encarregado" class="block text-lg font-medium text-gray-700">Encarregado</label>
+            <input type="text" id="encarregado" name="encarregado" class="form-control w-full border-gray-300 rounded-md p-3 text-lg" value="{{ form.encarregado.data if form.encarregado.data else '' }}" placeholder="Ex.: João Silva" aria-label="Digite o nome do encarregado">
+        </div>
+        <button type="submit" class="btn btn-primary w-full bg-blue-600 text-white hover:bg-blue-700 p-4 text-lg accessible-button" aria-label="Salvar novo andaime">Salvar</button>
+    </form>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar mensagem"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

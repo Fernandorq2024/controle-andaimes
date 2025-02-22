@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm p-4">
+    <h1 class="h4 mb-4 text-dark fw-bold"><i class="fas fa-edit text-primary me-2"></i> Editar Andaime #{{ andaime.id }}</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="local" class="form-label"><i class="fas fa-map-marker-alt me-1"></i> Local</label>
+                {{ form.local(class="form-control shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="encarregado" class="form-label"><i class="fas fa-user me-1"></i> Encarregado</label>
+                {{ form.encarregado(class="form-control shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="metragem_linear_total" class="form-label"><i class="fas fa-ruler-combined me-1"></i> Metragem Linear Total (m)</label>
+                {{ form.metragem_linear_total(class="form-control shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="atividade_realizada" class="form-label"><i class="fas fa-tasks me-1"></i> Atividade Realizada</label>
+                {{ form.atividade_realizada(class="form-control shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="status" class="form-label"><i class="fas fa-tools me-1"></i> Status Atual</label>
+                {{ form.status(class="form-select shadow-sm", disabled=True) }}
+            </div>
+            <div class="col-12">
+                <label for="observacoes" class="form-label"><i class="fas fa-sticky-note me-1"></i> Observações</label>
+                {{ form.observacoes(class="form-control shadow-sm", rows=3) }}
+            </div>
+        </div>
+        <div class="mt-3 text-muted">
+            <small><i class="fas fa-info-circle me-1"></i> Use os botões no dashboard para registrar desmontagem ou revalidação.</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-animated mt-4"><i class="fas fa-save me-1"></i> Salvar</button>
+    </form>
+</div>
+{% endblock %}

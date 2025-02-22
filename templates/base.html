@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAST - Controle de Andaimes</title>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#003087">
+    <meta name="description" content="Controle de andaimes para Ternium pela FAST - Fácil para encarregados">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        body { background: #f5f7fa; color: #2d3748; font-family: 'Roboto', sans-serif; margin: 0; }
+        .sidebar { position: fixed; top: 0; left: 0; width: 250px; height: 100%; background: #003087; color: #ffffff; padding: 1rem; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1); }
+        .sidebar .logo { font-size: 1.5rem; font-weight: bold; margin-bottom: 2rem; }
+        .sidebar a { color: #e2e8f0; display: block; padding: 0.75rem 1rem; text-decoration: none; border-radius: 0.375rem; font-size: 1.1rem; }
+        .sidebar a:hover { background: #0044cc; color: #ffffff; }
+        .content { margin-left: 250px; padding: 2rem; }
+        .mobile-content { margin-left: 0; padding: 1rem; }
+        body.dark { background: #1a202c; color: #e2e8f0; }
+        .dark .sidebar { background: #2d3748; }
+        .dark .bg-white { background: #2d3748; color: #e2e8f0; }
+        .dark .text-gray-700 { color: #e2e8f0; }
+        .dark .bg-gray-100 { background: #4a5568; }
+        .dark .text-gray-900 { color: #e2e8f0; }
+        /* Estilos para mobile */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .content, .mobile-content { margin-left: 0; padding: 1rem; }
+            .btn-mobile { font-size: 1.25rem; padding: 1rem; }
+        }
+        /* Acessibilidade */
+        .accessible-button { font-size: 1.25rem; padding: 1rem; border: 2px solid #003087; border-radius: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="sidebar" aria-label="Navegação principal">
+        <div class="logo"><i class="fas fa-tools mr-2"></i> FAST - Ternium</div>
+        <a href="{{ url_for('andaimes.dashboard') }}" aria-label="Ir para Dashboard"><i class="fas fa-tachometer-alt mr-2"></i> Veja os Andaimes</a>
+        <a href="{{ url_for('andaimes.cadastro_andaime') }}" aria-label="Cadastrar novo andaime"><i class="fas fa-plus mr-2"></i> Novo Andaime</a>
+        <a href="{{ url_for('andaimes.cadastro_os') }}" aria-label="Cadastrar nova ordem de serviço"><i class="fas fa-file-alt mr-2"></i> Nova Ordem</a>
+        <a href="{{ url_for('auth.logout') }}" aria-label="Sair do sistema"><i class="fas fa-sign-out-alt mr-2"></i> Sair</a>
+        <button id="darkModeToggle" class="mt-4 w-full text-left bg-transparent border-0 text-white hover:bg-[#0044cc] p-2 rounded-md" aria-label="Alternar modo escuro"><i class="fas fa-moon mr-2"></i> Modo Escuro</button>
+    </div>
+    <div class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar mensagem"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+    <!-- Modal de Confirmação -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-gray-800 text-white">
+                    <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Exclusão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cancelar">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn" aria-label="Confirmar exclusão">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Tutorial para Encarregados -->
+    <div id="tutorialModal" class="modal fade" tabindex="-1" aria-labelledby="tutorialModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-blue-600 text-white">
+                    <h5 class="modal-title" id="tutorialModalLabel">Bem-vindo ao Controle de Andaimes!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Olá, encarregado! Este app é fácil de usar. Siga estas etapas:</p>
+                    <ol class="list-decimal ml-5">
+                        <li>Toque em "Veja os Andaimes" para ver os andaimes.</li>
+                        <li>Toque em "Novo Andaime" para adicionar um andaime.</li>
+                        <li>Toque em "Nova Ordem" para criar uma ordem de serviço.</li>
+                    </ol>
+                    <button id="playTutorial" class="btn btn-primary mt-4" aria-label="Ouvir tutorial em voz alta">Ouvir Tutorial</button>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Fechar tutorial">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Dark Mode Toggle
+        const toggleButton = document.getElementById('darkModeToggle');
+        toggleButton.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+        });
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark');
+        }
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(reg => console.log('Service Worker registrado com sucesso:', reg))
+                    .catch(err => console.error('Erro ao registrar Service Worker:', err));
+            });
+        }
+        // Tutorial para Encarregados
+        document.addEventListener('DOMContentLoaded', () => {
+            const tutorialModal = new bootstrap.Modal(document.getElementById('tutorialModal'));
+            if (!localStorage.getItem('tutorialShown')) {
+                tutorialModal.show();
+                localStorage.setItem('tutorialShown', 'true');
+            }
+        });
+        // Leitura em Voz Alta
+        const playTutorial = document.getElementById('playTutorial');
+        if ('speechSynthesis' in window) {
+            playTutorial.addEventListener('click', () => {
+                const utterance = new SpeechSynthesisUtterance('Bem-vindo ao Controle de Andaimes! Toque em Veja os Andaimes para ver os andaimes, Novo Andaime para adicionar um andaime, e Nova Ordem para criar uma ordem de serviço.');
+                utterance.lang = 'pt-BR';
+                utterance.volume = 1;
+                utterance.rate = 0.9;
+                speechSynthesis.speak(utterance);
+            });
+        } else {
+            playTutorial.disabled = true;
+            playTutorial.textContent = 'Leitura não suportada';
+        }
+        // Ajustes para mobile
+        if (window.innerWidth <= 768) {
+            document.querySelector('.content').classList.add('mobile-content');
+        }
+    </script>
+</body>
+</html>

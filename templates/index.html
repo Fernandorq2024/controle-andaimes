@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h1 class="h4 mb-0"><i class="fas fa-list"></i> Andaimes Cadastrados</h1>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Local</th>
+                    <th>Data de Montagem</th>
+                    <th>Status</th>
+                    <th>Próxima Revalidação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for andaime in andaimes %}
+                <tr class="fade-in">
+                    <td>{{ andaime.id }}</td>
+                    <td>{{ andaime.local }}</td>
+                    <td>{{ andaime.data_montagem.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        <span class="badge {% if andaime.status == 'montado' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ andaime.status.capitalize() }}
+                        </span>
+                    </td>
+                    <td>
+                        {% set proxima_revalidacao = andaime.data_montagem + timedelta(days=30) %}
+                        {% if (proxima_revalidacao - now).days <= 5 and andaime.status == 'montado' %}
+                            <span class="badge bg-warning">Em {{ (proxima_revalidacao - now).days }} dias</span>
+                        {% else %}
+                            {{ proxima_revalidacao.strftime('%d/%m/%Y') }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('agendamentos.agendar', andaime_id=andaime.id) }}" class="btn btn-primary btn-sm btn-animated">
+                            <i class="fas fa-calendar-plus"></i> Agendar
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

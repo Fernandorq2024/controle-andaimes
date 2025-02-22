@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6">
+    <!-- Métricas -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bs-toggle="tooltip" title="Total de andaimes montados">
+            <div class="flex items-center">
+                <div class="bg-green-100 p-3 rounded-full mr-3">
+                    <i class="fas fa-tools text-green-600 text-xl"></i>
+                </div>
+                <div>
+                    <h5 class="text-lg font-semibold text-gray-700">Montados</h5>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_montados }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bs-toggle="tooltip" title="Total de andaimes desmontados">
+            <div class="flex items-center">
+                <div class="bg-red-100 p-3 rounded-full mr-3">
+                    <i class="fas fa-tools text-red-600 text-xl"></i>
+                </div>
+                <div>
+                    <h5 class="text-lg font-semibold text-gray-700">Desmontados</h5>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_desmontados }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bs-toggle="tooltip" title="Andaimes com revalidação vencida">
+            <div class="flex items-center">
+                <div class="bg-yellow-100 p-3 rounded-full mr-3">
+                    <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+                </div>
+                <div>
+                    <h5 class="text-lg font-semibold text-gray-700">Revalidações</h5>
+                    <p class="text-2xl font-bold text-gray-900">{{ revalidacoes_pendentes }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ordens Planejadas (Semana Atual) -->
+    <div class="bg-white rounded-lg shadow-md p-4">
+        <h2 class="text-xl font-bold text-gray-900 mb-3"><i class="fas fa-calendar-check mr-2 text-blue-600"></i> Ordens Esta Semana</h2>
+        <div class="grid grid-cols-7 gap-2 text-left">
+            {% for dia, info in ordens_por_dia.items() %}
+            <div class="bg-gray-50 rounded-md p-2 {% if dia == 'Ter' %}bg-blue-50{% endif %} hover:bg-gray-100 transition-colors">
+                <p class="text-lg font-medium text-gray-700">{{ dia }} ({{ info.data }})</p>
+                {% if info.ordens %}
+                    {% for ordem in info.ordens %}
+                    <p class="text-base text-gray-800 mt-1">{{ ordem.andaime.local }} - 
+                        <span class="inline-block px-2 py-1 text-sm font-semibold rounded-full {% if ordem.status == 'concluída' %}bg-green-100 text-green-800{% elif ordem.status == 'pendente' %}bg-yellow-100 text-yellow-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ ordem.status.capitalize() }} ({{ ordem.data_planejada.strftime('%H:%M') }})
+                        </span>
+                    </p>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-base text-gray-500 mt-1">Nenhuma ordem</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Lista de Andaimes -->
+    <div class="bg-white rounded-lg shadow-md p-4">
+        <h2 class="text-xl font-bold text-gray-900 mb-3"><i class="fas fa-list mr-2 text-blue-600"></i> Meus Andaimes</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% for item in andaimes %}
+            <div class="bg-white rounded-lg shadow-md p-3 hover:shadow-lg transition-shadow {% if item.precisa_revalidar %}border-l-4 border-yellow-500{% endif %}" role="button" aria-label="Detalhes do andaime {{ item.andaime.local }}">
+                <h3 class="text-lg font-semibold text-gray-900">{{ item.andaime.local }}</h3>
+                <p class="text-base text-gray-700">Status: 
+                    <span class="inline-block px-2 py-1 text-sm font-semibold rounded-full {% if item.andaime.status == 'montado' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ item.andaime.status.capitalize() }}
+                    </span>
+                    {% if item.precisa_revalidar %}
+                        <span class="inline-block px-2 py-1 text-sm font-semibold rounded-full bg-red-600 text-white ml-2">!</span>
+                    {% endif %}
+                </p>
+                <p class="text-base text-gray-700">Montagem: {{ item.ultima_montagem }}</p>
+                <p class="text-base text-gray-700">Desmontagem: {{ item.ultima_desmontagem }}</p>
+                <p class="text-base text-gray-700">Revalidação: {{ item.ultima_revalidacao }}</p>
+                <p class="text-base text-gray-700">Revalidação Próxima: 
+                    {% if item.dias_restantes is not none %}
+                        {% if item.dias_restantes < 0 and item.andaime.status == 'montado' %}
+                            <span class="text-red-600">Vencido</span>
+                        {% elif item.dias_restantes <= 5 and item.andaime.status == 'montado' %}
+                            <span class="text-yellow-600">Em {{ item.dias_restantes }} dias</span>
+                        {% else %}
+                            {{ item.proxima_revalidacao }}
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </p>
+                <div class="mt-3 flex gap-2">
+                    {% if item.andaime.status == 'montado' %}
+                        <a href="{{ url_for('andaimes.desmontar', andaime_id=item.andaime.id) }}" class="accessible-button bg-red-100 text-red-600 hover:bg-red-200" aria-label="Desmontar andaime"><i class="fas fa-tools"></i> Desmontar</a>
+                        <a href="{{ url_for('andaimes.revalidar', andaime_id=item.andaime.id) }}" class="accessible-button bg-yellow-100 text-yellow-600 hover:bg-yellow-200" aria-label="Revalidar andaime"><i class="fas fa-check-circle"></i> Revalidar</a>
+                    {% endif %}
+                    <a href="{{ url_for('andaimes.editar', andaime_id=item.andaime.id) }}" class="accessible-button bg-yellow-100 text-yellow-500 hover:bg-yellow-200" aria-label="Editar andaime"><i class="fas fa-edit"></i> Editar</a>
+                    <a href="{{ url_for('andaimes.historico', andaime_id=item.andaime.id) }}" class="accessible-button bg-teal-100 text-teal-600 hover:bg-teal-200" aria-label="Ver histórico do andaime"><i class="fas fa-history"></i> Histórico</a>
+                    {% if current_user.is_admin %}
+                        <form method="POST" action="{{ url_for('andaimes.excluir_andaime', andaime_id=item.andaime.id) }}" class="inline delete-form">
+                            <button type="button" class="accessible-button bg-red-100 text-red-600 hover:bg-red-200" aria-label="Excluir andaime" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"><i class="fas fa-trash"></i> Excluir</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Ordens de Serviço -->
+    <div class="bg-white rounded-lg shadow-md p-4">
+        <h2 class="text-xl font-bold text-gray-900 mb-3"><i class="fas fa-file-alt mr-2 text-blue-600"></i> Minhas Ordens</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% for os in ordens %}
+            <div class="bg-white rounded-lg shadow-md p-3 hover:shadow-lg transition-shadow" role="button" aria-label="Detalhes da ordem {{ os.andaime.local }}">
+                <h3 class="text-lg font-semibold text-gray-900">{{ os.andaime.local }}</h3>
+                <p class="text-base text-gray-700">Data: {{ os.data_planejada.strftime('%d/%m %H:%M') }}</p>
+                <p class="text-base text-gray-700">Status: 
+                    <span class="inline-block px-2 py-1 text-sm font-semibold rounded-full {% if os.status == 'concluída' %}bg-green-100 text-green-800{% elif os.status == 'pendente' %}bg-yellow-100 text-yellow-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ os.status.capitalize() }}
+                    </span>
+                </p>
+                <div class="mt-3 flex gap-2">
+                    {% if current_user.is_admin %}
+                        <form method="POST" action="{{ url_for('andaimes.excluir_os', os_id=os.id) }}" class="inline delete-form">
+                            <button type="button" class="accessible-button bg-red-100 text-red-600 hover:bg-red-200" aria-label="Excluir ordem" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"><i class="fas fa-trash"></i> Excluir</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Inicializar Tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Modal de Confirmação
+    let deleteForm;
+    document.querySelectorAll('.delete-form button').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            deleteForm = this.closest('form');
+            var modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        });
+    });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+        if (deleteForm) {
+            deleteForm.submit();
+        }
+    });
+</script>
+{% endblock %}

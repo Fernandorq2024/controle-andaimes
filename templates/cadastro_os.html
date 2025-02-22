@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto mt-10 px-4">
+    <div class="card bg-gray-900 shadow-2xl border-0 rounded-xl animate__animated animate__zoomIn">
+        <div class="card-header bg-gradient-success text-white text-center py-6 rounded-t-xl">
+            <h2 class="text-3xl font-bold"><i class="fas fa-file-alt me-2 animate__animated animate__pulse animate__infinite"></i> Nova Ordem de Serviço</h2>
+        </div>
+        <div class="card-body p-6">
+            <form method="POST" class="space-y-6 needs-validation" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="form-floating">
+                        {{ form.andaime_id(class="form-select bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3", required=True) }}
+                        <label for="andaime_id" class="text-green-400"><i class="fas fa-tools me-1"></i> Andaime</label>
+                        <div class="invalid-feedback">Por favor, selecione um andaime.</div>
+                    </div>
+                    <div class="form-floating">
+                        {{ form.data_recebimento(class="form-control bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3", required=True) }}
+                        <label for="data_recebimento" class="text-green-400"><i class="fas fa-calendar me-1"></i> Data de Recebimento</label>
+                        <div class="invalid-feedback">Por favor, preencha a data de recebimento.</div>
+                    </div>
+                    <div class="form-floating">
+                        {{ form.data_planejada(class="form-control bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3", required=True) }}
+                        <label for="data_planejada" class="text-green-400"><i class="fas fa-calendar-day me-1"></i> Data Planejada</label>
+                        <div class="invalid-feedback">Por favor, preencha a data planejada.</div>
+                    </div>
+                    <div class="form-floating">
+                        {{ form.metragem_linear(class="form-control bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3", required=True) }}
+                        <label for="metragem_linear" class="text-green-400"><i class="fas fa-ruler-combined me-1"></i> Metragem Linear (m)</label>
+                        <div class="invalid-feedback">Por favor, preencha a metragem linear.</div>
+                    </div>
+                    <div class="form-floating">
+                        {{ form.tempo_montagem(class="form-control bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3", required=True) }}
+                        <label for="tempo_montagem" class="text-green-400"><i class="fas fa-clock me-1"></i> Tempo de Montagem (horas)</label>
+                        <div class="invalid-feedback">Por favor, preencha o tempo de montagem.</div>
+                    </div>
+                    <div class="form-floating">
+                        {{ form.montadores(class="form-control bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3") }}
+                        <label for="montadores" class="text-green-400"><i class="fas fa-users me-1"></i> Quantidade de Montadores</label>
+                    </div>
+                    <div class="form-floating col-span-2">
+                        {{ form.materiais(class="form-control bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3", rows=3, style="height: 100px") }}
+                        <label for="materiais" class="text-green-400"><i class="fas fa-boxes me-1"></i> Materiais Necessários</label>
+                    </div>
+                    <div class="form-floating">
+                        {{ form.status(class="form-select bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3") }}
+                        <label for="status" class="text-green-400"><i class="fas fa-info-circle me-1"></i> Status</label>
+                    </div>
+                    <div class="form-floating">
+                        {{ form.detalhes(class="form-control bg-gray-800 text-white border-green-500 focus:ring-2 focus:ring-green-400 rounded-lg w-full p-3") }}
+                        <label for="detalhes" class="text-green-400"><i class="fas fa-sticky-note me-1"></i> Detalhes</label>
+                    </div>
+                </div>
+                <div class="text-center mt-6">
+                    <button type="submit" class="btn bg-green-600 text-white hover:bg-green-700 rounded-lg px-8 py-3 transition-all" id="save-os-btn">
+                        <div id="lottie-save-os" class="inline-block w-6 h-6 mr-2 vertical-align-middle"></div>
+                        Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script>
+    // Validação de Formulário
+    (function () {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+
+    // Lottie Animation para o botão Salvar
+    const saveAnimationOs = lottie.loadAnimation({
+        container: document.getElementById('lottie-save-os'),
+        path: 'https://assets.lottiefiles.com/packages/lf20_V9t1B9.json',
+        renderer: 'svg',
+        loop: false,
+        autoplay: false
+    });
+    document.getElementById('save-os-btn').addEventListener('click', () => {
+        saveAnimationOs.play();
+    });
+</script>
+{% endblock %}

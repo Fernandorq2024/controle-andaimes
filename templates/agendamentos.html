@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h1 class="h4 mb-0"><i class="fas fa-calendar-check me-2"></i> Agendamentos</h1>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Andaime</th>
+                        <th>Tipo</th>
+                        <th>Data</th>
+                        <th>Detalhes</th>
+                        <th>Concluído</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for agendamento in agendamentos %}
+                    <tr class="fade-in">
+                        <td>{{ agendamento.id }}</td>
+                        <td>{{ agendamento.andaime.local }}</td>
+                        <td>{{ agendamento.tipo.capitalize() }}</td>
+                        <td>{{ agendamento.data.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ agendamento.detalhes or '-' }}</td>
+                        <td>
+                            <span class="badge {% if agendamento.concluido %}bg-success{% else %}bg-warning{% endif %}">
+                                {{ 'Sim' if agendamento.concluido else 'Não' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-8">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h1 class="text-3xl font-bold text-gray-900"><i class="fas fa-chart-line mr-2 text-blue-600"></i> Relatórios - FAST/Ternium</h1>
+    </div>
+
+    <!-- Tempo Médio por Obra -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-4"><i class="fas fa-clock mr-2 text-blue-600"></i> Tempo Médio de Montagem por Obra</h2>
+        <table class="w-full text-left">
+            <thead class="bg-gray-100 text-gray-700">
+                <tr>
+                    <th class="p-4">Obra</th>
+                    <th class="p-4">Tempo Médio (horas)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obra, tempo in tempo_medio_por_obra %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4">{{ obra or 'Sem obra definida' }}</td>
+                    <td class="p-4">{{ (tempo.total_seconds() / 3600) | round(2) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Andaimes Ativos por Equipe -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-4"><i class="fas fa-users mr-2 text-blue-600"></i> Andaimes Ativos por Equipe</h2>
+        <table class="w-full text-left">
+            <thead class="bg-gray-100 text-gray-700">
+                <tr>
+                    <th class="p-4">Equipe</th>
+                    <th class="p-4">Andaimes Ativos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for equipe, ativos in andaimes_ativos_por_equipe %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4">{{ equipe }}</td>
+                    <td class="p-4">{{ ativos }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm p-4">
+    <h1 class="h4 mb-4 text-dark fw-bold"><i class="fas fa-tools text-primary me-2"></i> Registrar {{ acao }} - Andaime #{{ andaime.id }}</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="data_inicio" class="form-label"><i class="fas fa-calendar-day me-1"></i> Data de Início</label>
+                {{ form.data_inicio(class="form-control shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="hora_inicio" class="form-label"><i class="fas fa-clock me-1"></i> Hora de Início</label>
+                {{ form.hora_inicio(class="form-select shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="data_fim" class="form-label"><i class="fas fa-calendar-day me-1"></i> Data de Fim</label>
+                {{ form.data_fim(class="form-control shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="hora_fim" class="form-label"><i class="fas fa-clock me-1"></i> Hora de Fim</label>
+                {{ form.hora_fim(class="form-select shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="metragem_linear" class="form-label"><i class="fas fa-ruler-combined me-1"></i> Metragem Linear (m)</label>
+                {{ form.metragem_linear(class="form-control shadow-sm") }}
+            </div>
+            <div class="col-md-6">
+                <label for="detalhes" class="form-label"><i class="fas fa-info-circle me-1"></i> Detalhes</label>
+                {{ form.detalhes(class="form-control shadow-sm", placeholder="Ex: Desmontagem concluída") }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-animated mt-4"><i class="fas fa-check me-1"></i> Registrar</button>
+    </form>
+</div>
+{% endblock %}
