@@ -44,7 +44,129 @@ def load_user(user_id):
 app.register_blueprint(andaimes.bp)
 app.register_blueprint(auth.bp)
 
+# Teste básico de conexão com o banco remoto
+with app.app_context():
+    try:
+        db.session.execute('SELECT 1')
+        logger.debug("Conexão com o banco de dados remoto bem-sucedida.")
+    except Exception as e:
+        logger.error(f"Erro ao conectar ao banco remoto: {str(e)}")
+        # Para testes locais, comente a linha abaixo e use SQLite temporariamente
+        raise
+
+# Dados de exemplo para apresentação (comente ou remova se o banco remoto já contém dados)
+with app.app_context():
+    if User.query.count() == 0:
+        usuario_exemplo = User(username="admin", is_admin=True)
+        usuario_exemplo.set_password("admin123")
+        db.session.add(usuario_exemplo)
+        db.session.commit()
+        logger.debug("Usuário exemplo 'admin' criado como administrador.")
+
+    if Andaime.query.count() == 0:
+        exemplos_andaimes = [
+            Andaime(
+                local="Prédio A",
+                obra="Linha de Produção 1 - Ternium",
+                status="montado",
+                metragem_linear_total=20.0,
+                altura=5.0,
+                largura=2.0,
+                comprimento=10.0,
+                encarregado="João Silva",
+                atividade_realizada="Pintura",
+                data_montagem=datetime.now() - timedelta(days=35)
+            ),
+            Andaime(
+                local="Obra B",
+                obra="Linha de Produção 2 - Ternium",
+                status="desmontado",
+                metragem_linear_total=12.0,
+                altura=4.0,
+                largura=1.5,
+                comprimento=8.0,
+                encarregado="Maria Souza",
+                atividade_realizada="Construção"
+            ),
+        ]
+        db.session.add_all(exemplos_andaimes)
+        db.session.commit()
+
+        exemplos_os = [
+            OrdemServico(
+                andaime_id=1,
+                data_recebimento=datetime.now() - timedelta(days=7),
+                data_planejada=datetime.now() - timedelta(days=5),
+                metragem_linear=20.0,
+                tempo_montagem=4.0,
+                montadores=2,
+                materiais="Tubos, plataformas",
+                status="concluída"
+            ),
+            OrdemServico(
+                andaime_id=2,
+                data_recebimento=datetime.now() - timedelta(days=7),
+                data_planejada=datetime.now() + timedelta(days=1),
+                metragem_linear=12.0,
+                tempo_montagem=3.0,
+                montadores=2,
+                materiais="Tubos, bases",
+                status="pendente"
+            ),
+        ]
+        db.session.add_all(exemplos_os)
+        db.session.commit()
+
+        logs = [
+            LogAtividade(
+                andaime_id=1,
+                usuario_id=1,
+                tipo_acao="montagem",
+                data_inicio=datetime.now() - timedelta(days=45),
+                data_fim=datetime.now() - timedelta(days=45, hours=2),
+                metragem_linear=20.0,
+                detalhes="Primeira montagem"
+            ),
+            LogAtividade(
+                andaime_id=1,
+                usuario_id=1,
+                tipo_acao="desmontagem",
+                data_inicio=datetime.now() - timedelta(days=35),
+                data_fim=datetime.now() - timedelta(days=35, hours=1),
+                metragem_linear=20.0,
+                detalhes="Primeira desmontagem"
+            ),
+            LogAtividade(
+                andaime_id=1,
+                usuario_id=1,
+                tipo_acao="montagem",
+                data_inicio=datetime.now() - timedelta(days=35, hours=2),
+                data_fim=datetime.now() - timedelta(days=35, hours=1),
+                metragem_linear=20.0,
+                detalhes="Montagem atual"
+            ),
+            LogAtividade(
+                andaime_id=2,
+                usuario_id=1,
+                tipo_acao="montagem",
+                data_inicio=datetime.now() - timedelta(days=50),
+                data_fim=datetime.now() - timedelta(days=50, hours=2),
+                metragem_linear=12.0,
+                detalhes="Montagem antiga"
+            ),
+            LogAtividade(
+                andaime_id=2,
+                usuario_id=1,
+                tipo_acao="desmontagem",
+                data_inicio=datetime.now() - timedelta(days=40),
+                data_fim=datetime.now() - timedelta(days=40, hours=1),
+                metragem_linear=12.0,
+                detalhes="Desmontagem antiga"
+            ),
+        ]
+        db.session.add_all(logs)
+        db.session.commit()
+        logger.debug("Dados de exemplo inseridos com sucesso: andaimes, OS e logs.")
+
 if __name__ == '__main__':
-    # Para produção, use um servidor WSGI como Gunicorn e HTTPS
-    app.run(host='0.0.0.0', port=8080, ssl_context='adhoc')  # Para teste local com SSL temporário
-    # Para produção: app.run(host='0.0.0.0', port=443, ssl_context=('/path/to/cert.pem', '/path/to/key.pem'))	
+    app.run(host='0.0.0.0', port=8080)
