@@ -1,4 +1,7 @@
 Flask==3.0.1
 gunicorn==21.2.0
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.29
+psycopg2-binary==2.9.10  # Usando psycopg2-binary para Windows e Heroku com Python 3.13
 Flask-Login==0.6.3  # Para autenticação
 Flask-WTF==1.2.1  # Para formulários
